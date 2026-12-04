@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launcher</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; background: #111; color: #eee; }
+    form { display: flex; flex-direction: column; gap: 10px; width: min(420px, 90vw); }
+    input, button { padding: 12px; border-radius: 8px; border: 1px solid #444; background: #222; color: #eee; font-size: 16px; }
+    button { background: #3b82f6; border: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <form id="f">
+    <input id="url" placeholder="Enter a URL (e.g. wikipedia.org)" required>
+    <input id="key" type="password" placeholder="Access key" required>
+    <button>Go</button>
+  </form>
+  <script>
+    const WORKER = "https://myproxy.onesclothez.workers.dev"; // <-- change this
+    const keyBox = document.getElementById("key");
+    keyBox.value = localStorage.getItem("pk") || "";
+    document.getElementById("f").addEventListener("submit", (e) => {
+      e.preventDefault();
+      let u = document.getElementById("url").value.trim();
+      if (!/^https?:\/\//i.test(u)) {
+        u = u.includes(".") && !u.includes(" ")
+          ? "https://" + u
+          : "https://duckduckgo.com/?q=" + encodeURIComponent(u);
+      }
+      localStorage.setItem("pk", keyBox.value);
+      location.href = `${WORKER}/login?key=${encodeURIComponent(keyBox.value)}&url=${encodeURIComponent(u)}`;
+    });
+  </script>
+</body>
+</html>
